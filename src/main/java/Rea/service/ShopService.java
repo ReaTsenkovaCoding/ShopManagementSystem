@@ -12,7 +12,7 @@ import java.util.Map;
 
 public interface ShopService {
 
-    Receipt sellProducts(Shop shop, Map<Product, Integer> cart, BigDecimal customerMoney, int receiptNumber)
+    Receipt sellProducts(Shop shop, Map<Product, Integer> cart, BigDecimal customerMoney, int receiptNumber, int registerNumber)
             throws InsufficientStockException, InsufficientFundsException, ExpiredProductsException;
     BigDecimal calculateExpenses(Shop shop);
     BigDecimal calculateRevenue(Shop shop);

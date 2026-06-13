@@ -19,7 +19,7 @@ public class ShopServiceImpl implements ShopService {
     private final ReceiptService receiptService = new ReceiptServiceImpl();
 
     @Override
-    public Receipt sellProducts(Shop shop, Map<Product, Integer> cart, BigDecimal customerMoney, int receiptNumber) throws InsufficientStockException, InsufficientFundsException, ExpiredProductsException {
+    public Receipt sellProducts(Shop shop, Map<Product, Integer> cart, BigDecimal customerMoney, int receiptNumber, int registerNumber) throws InsufficientStockException, InsufficientFundsException, ExpiredProductsException {
 
         List<ReceiptItem> items = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
@@ -58,7 +58,12 @@ public class ShopServiceImpl implements ShopService {
             shop.getSoldProducts().add(product);
             items.add(new ReceiptItem(product.getName(), sellingPrice, quantity));
         }
-        Receipt receipt = receiptService.createReceipt(receiptNumber, shop.getCashiers().get(0), items);
+        Cashier cashier = shop.getCashRegisters().stream()
+                .filter(r -> r.getRegisterNumber() == registerNumber)
+                .map(CashRegister::getCashier)
+                .findFirst()
+                .orElse(shop.getCashiers().get(0));
+        Receipt receipt = receiptService.createReceipt(receiptNumber, cashier, items);
         shop.getReceipts().add(receipt);
         return  receipt;
     }
@@ -72,7 +77,7 @@ public class ShopServiceImpl implements ShopService {
 
         BigDecimal supplyCosts = BigDecimal.ZERO;
         for(Product product : shop.getInventory()){
-            supplyCosts = supplyCosts.add(product.getSupplyPrice());
+            supplyCosts = supplyCosts.add(product.getSupplyPrice().multiply(BigDecimal.valueOf(product.getQuantity())));
         }
         return salaries.add(supplyCosts);
     }

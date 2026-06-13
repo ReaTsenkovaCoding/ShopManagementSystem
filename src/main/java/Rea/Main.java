@@ -63,7 +63,7 @@ public class Main {
         cart1.put(detergent, 1);
 
         try {
-            Receipt receipt1 = shopService.sellProducts(shop, cart1, BigDecimal.valueOf(50), 1);
+            Receipt receipt1 = shopService.sellProducts(shop, cart1, BigDecimal.valueOf(50), 1, 1);
             System.out.println("Sale successful!");
             System.out.println("Total: " + receipt1.getTotalAmount());
             System.out.println("Cashier: " + receipt1.getCashier().getName());
@@ -87,7 +87,7 @@ public class Main {
         cart2.put(detergent, 3);
 
         try {
-            shopService.sellProducts(shop, cart2, BigDecimal.valueOf(0.50), 2);
+            shopService.sellProducts(shop, cart2, BigDecimal.valueOf(0.50), 2, 2);
         } catch (InsufficientFundsException e) {
             System.out.println("Caught: " + e.getMessage());
         } catch (Exception e) {
@@ -100,7 +100,7 @@ public class Main {
         cart3.put(butter, 999);
 
         try {
-            shopService.sellProducts(shop, cart3, BigDecimal.valueOf(1000), 3);
+            shopService.sellProducts(shop, cart3, BigDecimal.valueOf(1000), 3, 1);
         } catch (InsufficientStockException e) {
             System.out.println("Caught: " + e.getMessage());
         } catch (Exception e) {
@@ -113,7 +113,7 @@ public class Main {
         cart4.put(expiredYoghurt, 1);
 
         try {
-            shopService.sellProducts(shop, cart4, BigDecimal.valueOf(10), 4);
+            shopService.sellProducts(shop, cart4, BigDecimal.valueOf(10), 4, 2);
         } catch (ExpiredProductsException e) {
             System.out.println("Caught: " + e.getMessage());
         } catch (Exception e) {

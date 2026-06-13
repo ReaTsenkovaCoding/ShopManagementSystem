@@ -8,6 +8,7 @@ import Rea.service.ReceiptService;
 import java.io.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class ReceiptServiceImpl implements ReceiptService {
@@ -34,7 +35,7 @@ public class ReceiptServiceImpl implements ReceiptService {
             writer.newLine();
             writer.write("Cashier: " + receipt.getCashier().getName());
             writer.newLine();
-            writer.write("Date: " + receipt.getDateTime());
+            writer.write("Date: " + receipt.getDateTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")));
             writer.newLine();
             writer.write("-----------------------------");
             writer.newLine();

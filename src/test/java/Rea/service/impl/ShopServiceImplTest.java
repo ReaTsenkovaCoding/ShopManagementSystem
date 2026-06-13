@@ -31,6 +31,7 @@ class ShopServiceImplTest {
 
         this.cashier = new Cashier("Ivan Ivanov", BigDecimal.valueOf(1500));
         this.shop.getCashiers().add(cashier);
+        this.shop.getCashRegisters().add(new CashRegister(1, cashier));
 
         this.foodProduct = new Product("Bread", BigDecimal.valueOf(1.00),
                 ProductCategory.FOOD, LocalDate.now().plusDays(30), 10);
@@ -53,7 +54,7 @@ class ShopServiceImplTest {
         Map<Product, Integer> cart = new HashMap<>();
         cart.put(foodProduct, 2);
 
-        Receipt receipt = this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1);
+        Receipt receipt = this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1, 1);
         Assertions.assertNotNull(receipt);
     }
 
@@ -63,7 +64,7 @@ class ShopServiceImplTest {
         cart.put(expiredProduct, 1);
 
         Assertions.assertThrows(ExpiredProductsException.class, () ->
-                this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1));
+                this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1, 1));
     }
 
     @Test
@@ -72,7 +73,7 @@ class ShopServiceImplTest {
         cart.put(foodProduct, 100);
 
         Assertions.assertThrows(InsufficientStockException.class, () ->
-                this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(1000), 1));
+                this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(1000), 1, 1));
     }
 
     @Test
@@ -81,7 +82,7 @@ class ShopServiceImplTest {
         cart.put(foodProduct, 2);
 
         Assertions.assertThrows(InsufficientFundsException.class, () ->
-                this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(0.01), 1));
+                this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(0.01), 1, 1));
     }
 
     // ==================== calculateExpenses() ====================
@@ -89,8 +90,8 @@ class ShopServiceImplTest {
     @Test
     void when_calculatingExpenses_then_salariesAndSupplyCostsAreIncluded() {
         BigDecimal result = this.shopService.calculateExpenses(shop);
-        // salary 1500 + supply costs (1.00 + 5.00 + 1.50) = 1507.50
-        Assertions.assertEquals(0, BigDecimal.valueOf(1507.50).compareTo(result));
+        // salary 1500 + supply costs (1.00*10 + 5.00*20 + 1.50*10) = 1500 + 125 = 1625
+        Assertions.assertEquals(0, BigDecimal.valueOf(1625).compareTo(result));
     }
 
     // ==================== calculateRevenue() ====================
@@ -106,7 +107,7 @@ class ShopServiceImplTest {
         Map<Product, Integer> cart = new HashMap<>();
         cart.put(foodProduct, 1);
 
-        this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1);
+        this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1, 1);
         BigDecimal result = this.shopService.calculateRevenue(shop);
         Assertions.assertTrue(result.compareTo(BigDecimal.ZERO) > 0);
     }
@@ -118,7 +119,7 @@ class ShopServiceImplTest {
         Map<Product, Integer> cart = new HashMap<>();
         cart.put(foodProduct, 1);
 
-        this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1);
+        this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1, 1);
 
         BigDecimal expenses = this.shopService.calculateExpenses(shop);
         BigDecimal revenue = this.shopService.calculateRevenue(shop);
@@ -135,7 +136,7 @@ class ShopServiceImplTest {
         Map<Product, Integer> cart = new HashMap<>();
         cart.put(foodProduct, 3);
 
-        this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1);
+        this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1, 1);
 
         Assertions.assertEquals(7, foodProduct.getQuantity());
     }
@@ -145,7 +146,7 @@ class ShopServiceImplTest {
         Map<Product, Integer> cart = new HashMap<>();
         cart.put(foodProduct, 1);
 
-        this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1);
+        this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1, 1);
 
         Assertions.assertEquals(1, shop.getReceipts().size());
     }
@@ -155,7 +156,7 @@ class ShopServiceImplTest {
         Map<Product, Integer> cart = new HashMap<>();
         cart.put(foodProduct, 1);
 
-        this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1);
+        this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1, 1);
 
         Assertions.assertTrue(shop.getSoldProducts().contains(foodProduct));
     }
@@ -165,7 +166,7 @@ class ShopServiceImplTest {
         Map<Product, Integer> cart = new HashMap<>();
         cart.put(foodProduct, 1);
 
-        Receipt receipt = this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1);
+        Receipt receipt = this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(10), 1, 1);
 
         Assertions.assertEquals(cashier, receipt.getCashier());
     }
@@ -177,7 +178,7 @@ class ShopServiceImplTest {
         cart.put(expiredProduct, 1);
 
         Assertions.assertThrows(ExpiredProductsException.class, () ->
-                this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(50), 1));
+                this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(50), 1, 1));
     }
 
     @Test
@@ -187,7 +188,7 @@ class ShopServiceImplTest {
         cart.put(foodProduct, 2);
 
         assertThrows(InsufficientFundsException.class, () ->
-                this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(0.01), 1));
+                this.shopService.sellProducts(shop, cart, BigDecimal.valueOf(0.01), 1, 1));
 
         Assertions.assertEquals(stockBefore, foodProduct.getQuantity());
     }
@@ -198,11 +199,11 @@ class ShopServiceImplTest {
     void when_multipleSalesHaveBeenMade_then_revenueIsTheSumOfAllReceipts() throws Exception {
         Map<Product, Integer> firstCart = new HashMap<>();
         firstCart.put(foodProduct, 1);
-        this.shopService.sellProducts(shop, firstCart, BigDecimal.valueOf(10), 1);
+        this.shopService.sellProducts(shop, firstCart, BigDecimal.valueOf(10), 1, 1);
 
         Map<Product, Integer> secondCart = new HashMap<>();
         secondCart.put(nonFoodProduct, 1);
-        this.shopService.sellProducts(shop, secondCart, BigDecimal.valueOf(20), 2);
+        this.shopService.sellProducts(shop, secondCart, BigDecimal.valueOf(20), 2, 1);
 
         BigDecimal expectedRevenue = shop.getReceipts().get(0).getTotalAmount()
                 .add(shop.getReceipts().get(1).getTotalAmount());
